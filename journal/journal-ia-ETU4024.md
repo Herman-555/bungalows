@@ -19,7 +19,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 0 | 13h15 | Assistant Codex, modèle gpt Luna 6 | Fermeture des bungalows. | Gardée|  | Tableau de l'énoncé : 3 cas sur 3 | `cc86ecadfc58761b8224941fd6de97e02f6a812f` |
-| 1 | | | | | | | |
+| 1 | 17h19 | Assistant Codex | Ajouter la transaction atomique R15 et son test concurrent. | Gardée | Ajustements du code et du script. | `concurrence.php` : une demande acceptée, une refusée. | `1ce9899` |
 | 2 | | | | | | | |
 | 3 | | | | | | | |
 

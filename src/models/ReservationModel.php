@@ -113,8 +113,7 @@ class ReservationModel
 
     public function verifierNuitsChevauchees ($dateDepart, $dateArrivee, array $errors = []): array {
 
-        $db = Base::ouvrir();
-        $stmt = $db->prepare(
+        $stmt = $this->db->prepare(
             'SELECT r.*, b.nom AS bungalow
            FROM reservation r
            JOIN bungalow b ON b.id = r.id_bungalow
@@ -330,4 +329,127 @@ class ReservationModel
 
         return (int) round($montant * $remiseApplicable);
     }
+
+
+    public function enregistrerReservation(array $d, string $dateJour): array
+    {
+        $this->db->exec('BEGIN IMMEDIATE');
+
+        try {
+            $errors = $this->validerDates($d['arrivee'], $d['depart'], [], $dateJour);
+            $errors = $this->validerCapacite($d['id_bungalow'], $d['adultes'], $d['enfants'], $errors);
+
+            if (!isset($errors['arrivee']) && !isset($errors['depart'])) {
+                $errors = $this->validerDureeMaximale($d['arrivee'], $d['depart'], $errors);
+                $errors = $this->validerDureeMinimale($d['arrivee'], $d['depart'], $errors);
+                $errors = $this->verifierFermeture($d['depart'], $d['arrivee'], $d['id_bungalow'], $errors);
+                $errors = $this->verifierNuitsChevauchees($d['depart'], $d['arrivee'], $errors);
+            }
+
+            if ($errors !== []) {
+                $this->db->exec('ROLLBACK');
+                return ['erreurs' => array_values($errors)];
+            }
+
+            $sousTotal = $this->calculPrixTotal($d['arrivee'], $d['depart'], $d['id_bungalow']);
+            $net = $this->calculPrixFinal($d['arrivee'], $d['depart'], $d['id_bungalow'], $d['email'], $dateJour);
+            $taxe = $this->appliquerTaxe($d['depart'], $d['arrivee'], $d['adultes']);
+            $verse = $this->appliquerAcompte($d['arrivee'], $dateJour, (int) round($net));
+
+            $stmt = $this->db->prepare(
+                "INSERT INTO reservation
+                 (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, statut, net, taxe, verse, cree_le)
+                 VALUES (:id_bungalow, :nom_client, :email, :arrivee, :depart, :adultes, :enfants, 'CONFIRMEE', :net, :taxe, :verse, :cree_le)"
+            );
+            $stmt->execute([
+                ':id_bungalow' => $d['id_bungalow'],
+                ':nom_client' => trim($d['nom_client']),
+                ':email' => trim($d['email']),
+                ':arrivee' => $d['arrivee'],
+                ':depart' => $d['depart'],
+                ':adultes' => $d['adultes'],
+                ':enfants' => $d['enfants'],
+                ':net' => (int) round($net),
+                ':taxe' => $taxe,
+                ':verse' => $verse,
+                ':cree_le' => $dateJour,
+            ]);
+
+            $this->db->exec('COMMIT');
+            return [
+                'id' => (int) $this->db->lastInsertId(),
+                'sousTotal' => (int) round($sousTotal),
+                'net' => (int) round($net),
+                'taxe' => $taxe,
+                'verse' => $verse,
+            ];
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->exec('ROLLBACK');
+            }
+            throw $e;
+        }
+    }
+
+    /** Annule logiquement une réservation et calcule la pénalité selon R13 et R14. */
+    public function annuler(int $id, string $dateAnnulation): array
+    {
+        if (Dates::lire($dateAnnulation) === null) {
+            return ['erreur' => "La date d'annulation n'est pas une date valide."];
+        }
+
+        $stmt = $this->db->prepare('SELECT * FROM reservation WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        $reservation = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($reservation === false) {
+            return ['erreur' => 'Réservation inconnue.'];
+        }
+        if ($reservation['statut'] !== 'CONFIRMEE') {
+            return ['erreur' => 'Cette réservation est déjà annulée.'];
+        }
+        if ($dateAnnulation >= $reservation['depart']) {
+            return ['erreur' => "Impossible d'annuler à la date du départ ou après le séjour."];
+        }
+
+        $joursAvant = Dates::ecartJours($dateAnnulation, $reservation['arrivee']);
+        // R14 dépend uniquement de la nuit d'arrivée.
+        $hauteSaison = (Saisons::getSaison($reservation['arrivee'])['taux'] ?? 0) === 150;
+        $seuils = $hauteSaison ? [28, 14, 4] : [14, 7, 2];
+        $pourcentage = match (true) {
+            $joursAvant >= $seuils[0] => 0,
+            $joursAvant >= $seuils[1] => 30,
+            $joursAvant >= $seuils[2] => 70,
+            default => 100,
+        };
+
+        $penalite = intdiv(((int) $reservation['net']) * $pourcentage + 50, 100);
+        $remboursement = max(0, (int) $reservation['verse'] - $penalite);
+        $resteDu = max(0, $penalite - (int) $reservation['verse']);
+
+        $update = $this->db->prepare(
+            "UPDATE reservation
+             SET statut = 'ANNULEE', penalite = :penalite,
+                 remboursement = :remboursement, annulee_le = :annulee_le
+             WHERE id = :id AND statut = 'CONFIRMEE'"
+        );
+        $update->execute([
+            ':penalite' => $penalite,
+            ':remboursement' => $remboursement,
+            ':annulee_le' => $dateAnnulation,
+            ':id' => $id,
+        ]);
+        if ($update->rowCount() !== 1) {
+            return ['erreur' => 'Cette réservation a déjà été annulée.'];
+        }
+
+        return [
+            'joursAvant' => $joursAvant,
+            'hauteSaison' => $hauteSaison,
+            'pourcentage' => $pourcentage,
+            'penalite' => $penalite,
+            'remboursement' => $remboursement,
+            'resteDu' => $resteDu,
+        ];
+    }
+
 }

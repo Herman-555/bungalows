@@ -83,6 +83,7 @@ Flight::route('POST /devis', function () {
         page([
             'saisie' => $d,
             'resultat' => [
+                'reservable' => true,
                 'lignes' => [
                     ['Sous-total des nuitées', $ar($sousTotal)],
                     ['Remise', $ar($montantRemise)],
@@ -98,6 +99,33 @@ Flight::route('POST /devis', function () {
     page([
         'saisie' => $d,
         'resultat' => ['erreurs' => array_values($errors)],
+    ]);
+});
+
+Flight::route('POST /reserver', function () {
+    $d = demande();
+    $resultat = (new ReservationModel(Base::ouvrir()))->enregistrerReservation($d, jourDuFormulaire());
+
+    if (isset($resultat['erreurs'])) {
+        page([
+            'saisie' => $d,
+            'resultat' => ['erreurs' => $resultat['erreurs']],
+        ]);
+        return;
+    }
+
+    $ar = static fn (int $montant): string => number_format($montant, 0, ',', ' ') . ' Ar';
+    page([
+        'message' => [
+            'type' => 'ok',
+            'texte' => sprintf(
+                'RÃ©servation enregistrÃ©e (nÂ° %d). Net : %s, taxe sur place : %s, acompte versÃ© : %s.',
+                $resultat['id'],
+                $ar($resultat['net']),
+                $ar($resultat['taxe']),
+                $ar($resultat['verse'])
+            ),
+        ],
     ]);
 });
 
@@ -120,6 +148,26 @@ Flight::route ('GET /devis/@id', function ($id) {
     }
 
     Flight::json ([],404);
+});
+
+Flight::route('POST /annuler/@id', function ($id) {
+    $db = Base::ouvrir();
+    $resultat = (new ReservationModel($db))->annuler((int) $id, jourDuFormulaire());
+
+    if (isset($resultat['erreur'])) {
+        page(['message' => ['type' => 'erreur', 'texte' => $resultat['erreur']]]);
+        return;
+    }
+
+    $ar = static fn (int $montant): string => number_format($montant, 0, ',', ' ') . ' Ar';
+    $texte = sprintf(
+        "Annulation enregistrée : pénalité %d %% (%s), remboursement %s, reste dû %s.",
+        $resultat['pourcentage'],
+        $ar($resultat['penalite']),
+        $ar($resultat['remboursement']),
+        $ar($resultat['resteDu'])
+    );
+    page(['message' => ['type' => 'ok', 'texte' => $texte]]);
 });
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :

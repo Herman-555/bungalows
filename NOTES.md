@@ -30,7 +30,10 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
 |---|---|---|
-| | | |
+| 14 jours ou plus (28 ou plus en haute saison) | 0 % | 0 % |
+| 7 à 13 jours (14 à 27 en haute saison) | 30 % | 30 % |
+| 2 à 6 jours (4 à 13 en haute saison) | 70 % | 70 % |
+| 0 ou 1 jour, ou arrivée dépassée (0 à 3 en haute saison) | 100 % | 100 % |
 
 ## Réponses aux questions
 
@@ -38,6 +41,8 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 2. Les séjours sont représentés par des intervalles où la date d’arrivée est incluse et la date de départ exclue
 3. Dans l’exemple C, les remises de fidélité et de durée sont toutes les deux applicables, mais R10 interdit de les cumuler : on retient seulement la plus forte, ici les 10 % de longue durée plutôt que les 8 % de fidélité. Dans l’exemple E, la remise fidélité n’est pas applicable du tout, car R9 l’exclut en haute saison.
 4. La taxe est calculée sur les 7 premières nuits seulement, même si le séjour dure 14 nuits. Avec 2 adultes, cela donne 7 × 2 000 × 2 = 28 000 Ar ; les enfants ne sont pas taxés.
+5. R14 double les seuils si la nuit d'arrivée est en haute saison. Treize jours avant une arrivée du 14 juillet, on est dans le palier 7 à 13 jours (30 %). Treize jours avant une arrivée du 15 juillet, on est dans le palier haute saison 4 à 13 jours (70 %). Seule la nuit d'arrivée détermine la saison.
+6. Une suppression définitive ferait perdre l'historique de la réservation : au minimum l'identité et les dates du séjour, ainsi que les montants financiers. La gérante ne pourrait plus justifier la pénalité et le remboursement, ni savoir qu'une réservation a été annulée. Le statut `ANNULEE` conserve ces informations sans bloquer à nouveau le bungalow.
 
 ## Bogue le plus instructif
 
