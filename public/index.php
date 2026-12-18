@@ -101,6 +101,33 @@ Flight::route('POST /devis', function () {
     ]);
 });
 
+Flight::route('POST /reserver', function () {
+    $d = demande();
+    $resultat = (new ReservationModel(Base::ouvrir()))->enregistrerReservation($d, jourDuFormulaire());
+
+    if (isset($resultat['erreurs'])) {
+        page([
+            'saisie' => $d,
+            'resultat' => ['erreurs' => $resultat['erreurs']],
+        ]);
+        return;
+    }
+
+    $ar = static fn (int $montant): string => number_format($montant, 0, ',', ' ') . ' Ar';
+    page([
+        'message' => [
+            'type' => 'ok',
+            'texte' => sprintf(
+                'RÃ©servation enregistrÃ©e (nÂ° %d). Net : %s, taxe sur place : %s, acompte versÃ© : %s.',
+                $resultat['id'],
+                $ar($resultat['net']),
+                $ar($resultat['taxe']),
+                $ar($resultat['verse'])
+            ),
+        ],
+    ]);
+});
+
 Flight::route ('GET /devis/@id', function ($id) {
     $db = Base::ouvrir();
     $reservationReq = $db->query('SELECT r.*, b.nom AS bungalow FROM reservation r JOIN bungalow b ON b.id = r.id_bungalow WHERE r.id = :id ORDER BY r.arrivee, r.id');

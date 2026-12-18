@@ -113,8 +113,7 @@ class ReservationModel
 
     public function verifierNuitsChevauchees ($dateDepart, $dateArrivee, array $errors = []): array {
 
-        $db = Base::ouvrir();
-        $stmt = $db->prepare(
+        $stmt = $this->db->prepare(
             'SELECT r.*, b.nom AS bungalow
            FROM reservation r
            JOIN bungalow b ON b.id = r.id_bungalow
@@ -329,6 +328,67 @@ class ReservationModel
         $remiseApplicable = max($remiseDuree, $remiseFidelite);
 
         return (int) round($montant * $remiseApplicable);
+    }
+
+
+    public function enregistrerReservation(array $d, string $dateJour): array
+    {
+        $this->db->exec('BEGIN IMMEDIATE');
+
+        try {
+            $errors = $this->validerDates($d['arrivee'], $d['depart'], [], $dateJour);
+            $errors = $this->validerCapacite($d['id_bungalow'], $d['adultes'], $d['enfants'], $errors);
+
+            if (!isset($errors['arrivee']) && !isset($errors['depart'])) {
+                $errors = $this->validerDureeMaximale($d['arrivee'], $d['depart'], $errors);
+                $errors = $this->validerDureeMinimale($d['arrivee'], $d['depart'], $errors);
+                $errors = $this->verifierFermeture($d['depart'], $d['arrivee'], $d['id_bungalow'], $errors);
+                $errors = $this->verifierNuitsChevauchees($d['depart'], $d['arrivee'], $errors);
+            }
+
+            if ($errors !== []) {
+                $this->db->exec('ROLLBACK');
+                return ['erreurs' => array_values($errors)];
+            }
+
+            $sousTotal = $this->calculPrixTotal($d['arrivee'], $d['depart'], $d['id_bungalow']);
+            $net = $this->calculPrixFinal($d['arrivee'], $d['depart'], $d['id_bungalow'], $d['email'], $dateJour);
+            $taxe = $this->appliquerTaxe($d['depart'], $d['arrivee'], $d['adultes']);
+            $verse = $this->appliquerAcompte($d['arrivee'], $dateJour, (int) round($net));
+
+            $stmt = $this->db->prepare(
+                "INSERT INTO reservation
+                 (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, statut, net, taxe, verse, cree_le)
+                 VALUES (:id_bungalow, :nom_client, :email, :arrivee, :depart, :adultes, :enfants, 'CONFIRMEE', :net, :taxe, :verse, :cree_le)"
+            );
+            $stmt->execute([
+                ':id_bungalow' => $d['id_bungalow'],
+                ':nom_client' => trim($d['nom_client']),
+                ':email' => trim($d['email']),
+                ':arrivee' => $d['arrivee'],
+                ':depart' => $d['depart'],
+                ':adultes' => $d['adultes'],
+                ':enfants' => $d['enfants'],
+                ':net' => (int) round($net),
+                ':taxe' => $taxe,
+                ':verse' => $verse,
+                ':cree_le' => $dateJour,
+            ]);
+
+            $this->db->exec('COMMIT');
+            return [
+                'id' => (int) $this->db->lastInsertId(),
+                'sousTotal' => (int) round($sousTotal),
+                'net' => (int) round($net),
+                'taxe' => $taxe,
+                'verse' => $verse,
+            ];
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->exec('ROLLBACK');
+            }
+            throw $e;
+        }
     }
 
     /** Annule logiquement une réservation et calcule la pénalité selon R13 et R14. */
