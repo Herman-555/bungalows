@@ -164,4 +164,39 @@ class ReservationModel
         return $errors;
 
     }
+
+    public function appliquerRemiseLongueDuree (string $dateDepart, string $dateArrivee, float $montant): float {
+        $remise = $this->verifierRemiseLongueDuree ($dateDepart, $dateArrivee);
+        if ($remise != null) {
+            return $montant * (1 - $remise);
+        }
+        return $montant;
+    }
+
+    private function getRemisesAvecDurees () {
+        return ([
+            [
+                'min' => 7,
+                'remise' => 0.1,
+            ],
+            [
+                'min' => 14,
+                'remise' => 0.15,
+            ]
+        ]);
+    }
+
+    private function verifierRemiseLongueDuree(string $dateDepart, string $dateArrivee ): ?float
+    {
+        $jours = Dates::ecartJours($dateArrivee, $dateDepart);
+
+        $remiseApplicable = null;
+        foreach ($this->getRemisesAvecDurees() as $palier) {
+            if ($jours >= $palier['min']) {
+                $remiseApplicable = $palier['remise'];
+            }
+        }
+
+        return $remiseApplicable;
+    }
 }

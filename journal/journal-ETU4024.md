@@ -19,8 +19,10 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 0 | 18/12 12h30 | 1 | Réservations chevauchées (R2) | `ac74141` | Ylang (16 → 18 janvier 2027) 2/0 : Accepté; Ylang (12 → 16 janvier 2027) 2/0 : Refus (occupé) | On prend encore en compte tous les statuts (outre que CONFIRMEE), les fermetures ne bloquent pas |
 | 1 | 18/12 13h30| 1| Réservations confirmées et Fermetures (R2) | `dd3b7f5`| Vanille (2 → 4 mars 2027) 2/0 : Refus, 27 février → 1er mars 2027 Accepte, 8 → 10 mars 2027 Accepte | |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 2 | 18/12 14h40| 1| Fixer integration frontend et normalisation des conventions des methodes| `d9caad2f7cc6cbdab43799c1fe50749136c8b4c1`| | |
+| 3 | 18/12 15h20| 2 | Appliquer une remise sur un sejour de longue duree (R2) | `` |  | Donnee de test est un montant fictif initialisee. |
+
+
 
 ## Relectures croisées
 
@@ -28,7 +30,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | `964b4d0`| La fonction de calcul du nombre de jour existe deja mais pas encore utilisee | 9fa4959c6e6ed6319dbb9ce8a885449da5db6289 |
 | 2 | | | |
 | 3 | | | |
 
@@ -36,6 +38,6 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
+| 1 | `niveau-1` | `33f29e91e2665c41a570af8d3eb9766845403af5` |
 | 2 | `niveau-2` | |
 | 3 | `niveau-3` | |
