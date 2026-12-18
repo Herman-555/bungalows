@@ -239,12 +239,61 @@ class ReservationModel
     }
 
 
-    public function calculPrixFinal (string $dateArrivee, string $dateDepart, int $idBungalow) {
+    public function calculPrixFinal (string $dateArrivee, string $dateDepart, int $idBungalow, string $email = '', string $dateJour = '') {
         $totalAvecSaisons = $this->calculPrixTotal($dateArrivee, $dateDepart, $idBungalow);
-        $totalAvecRemiseLongueDuree = $this->appliquerRemiseLongueDuree($dateDepart, $dateArrivee, $totalAvecSaisons);
+        return $totalAvecSaisons - $this->getMontantRemise($dateDepart, $dateArrivee, $totalAvecSaisons, $email, $dateJour);
+    }
 
-        return $totalAvecRemiseLongueDuree;
+    public function compterSejoursTermines(string $email, string $dateJour): int
+    {
+        if (trim($email) === '' || Dates::lire($dateJour) === null) {
+            return 0;
+        }
 
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM reservation
+             WHERE LOWER(TRIM(email)) = LOWER(TRIM(:email))
+               AND statut = 'CONFIRMEE'
+               AND depart <= :date_jour"
+        );
+        $stmt->execute([
+            ':email' => trim($email),
+            ':date_jour' => $dateJour,
+        ]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function sejourContientHauteSaison(string $arrivee, string $depart): bool
+    {
+        if (Dates::lire($arrivee) === null || Dates::lire($depart) === null) {
+            return false;
+        }
+
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            if ((Saisons::getSaison($nuit)['taux'] ?? 0) === 150) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function getTauxRemiseFidelite(string $email, string $arrivee, string $depart, string $dateJour): ?float
+    {
+        if ($this->sejourContientHauteSaison($arrivee, $depart)) {
+            return null;
+        }
+
+        $sejoursTermines = $this->compterSejoursTermines($email, $dateJour);
+        if ($sejoursTermines >= 5) {
+            return 0.08;
+        }
+        if ($sejoursTermines >= 2) {
+            return 0.05;
+        }
+
+        return null;
     }
 
     public function appliquerTaxe(string $depart, string $arrivee, int $nombreAdultes): int
@@ -273,11 +322,12 @@ class ReservationModel
         return min($net, $acompteArrondi);
     }
 
-    public function getMontantRemise (string $dateDepart, string $dateArrivee, $montant) {
-        $remise = $this->verifierRemiseLongueDuree ($dateDepart, $dateArrivee);
-        if ($remise != null) {
-            return round($montant * $remise);
-        }
-        return 0 ;
+    public function getMontantRemise(string $dateDepart, string $dateArrivee, $montant, string $email = '', string $dateJour = '')
+    {
+        $remiseDuree = $this->verifierRemiseLongueDuree($dateDepart, $dateArrivee) ?? 0;
+        $remiseFidelite = $this->getTauxRemiseFidelite($email, $dateArrivee, $dateDepart, $dateJour) ?? 0;
+        $remiseApplicable = max($remiseDuree, $remiseFidelite);
+
+        return (int) round($montant * $remiseApplicable);
     }
 }

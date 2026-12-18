@@ -73,8 +73,8 @@ Flight::route('POST /devis', function () use ($err) {
 
     if ($errors === []) {
         $sousTotal = $model->calculPrixTotal($d['arrivee'], $d['depart'], $d['id_bungalow']);
-        $net = $model->calculPrixFinal($d['arrivee'], $d['depart'], $d['id_bungalow']);
-        $montantRemise = $model->getMontantRemise($d['depart'], $d['arrivee'], $sousTotal);
+        $net = $model->calculPrixFinal($d['arrivee'], $d['depart'], $d['id_bungalow'], $d['email'], jourDuFormulaire());
+        $montantRemise = $model->getMontantRemise($d['depart'], $d['arrivee'], $sousTotal, $d['email'], jourDuFormulaire());
         $taxe = $model->appliquerTaxe($d['depart'], $d['arrivee'], $d['adultes']);
         $total = $net + $taxe;
         $acompte = $model->appliquerAcompte($d['arrivee'], jourDuFormulaire(), (int) round($net));
@@ -115,7 +115,7 @@ Flight::route ('GET /devis/@id', function ($id) {
         $dateDepart = $reservation['depart'];
         $idBungalow = $reservation['id_bungalow'];
         $montant = $model->calculPrixTotal($dateArrivee, $dateDepart, $idBungalow);
-        $montant2 = $model->calculPrixFinal($dateArrivee, $dateDepart, $idBungalow);
+        $montant2 = $model->calculPrixFinal($dateArrivee, $dateDepart, $idBungalow, $reservation['email'], date('Y-m-d'));
         Flight::json (['netCalcul' => $montant, 'apresRemiseLongueDuree' => $montant2],200);
     }
 
