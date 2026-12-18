@@ -71,17 +71,28 @@ Flight::route('POST /devis', function () use ($err) {
         $errors = $model->verifierNuitsChevauchees($d['depart'], $d['arrivee'], $errors);
     }
 
-    $montantTotal = $model->calculPrixTotal($d['arrivee'], $d['depart'],intval($d['id_bungalow']));
-    $montantFinal = $model->calculPrixFinal($d['arrivee'], $d['depart'],intval($d['id_bungalow']));
-    $montantRemise = $model->getMontantRemise($d['depart'],$d['arrivee'],$montantTotal);
     if ($errors === []) {
+        $sousTotal = $model->calculPrixTotal($d['arrivee'], $d['depart'], $d['id_bungalow']);
+        $net = $model->calculPrixFinal($d['arrivee'], $d['depart'], $d['id_bungalow']);
+        $montantRemise = $model->getMontantRemise($d['depart'], $d['arrivee'], $sousTotal);
+        $taxe = $model->appliquerTaxe($d['depart'], $d['arrivee'], $d['adultes']);
+        $total = $net + $taxe;
+        $ar = static fn ($montant) => number_format((int) round($montant), 0, ',', ' ') . ' Ar';
+
         page([
             'saisie' => $d,
-            'resultat' => ['ok' => 'Réservation validée! montant = '.$montantTotal. '. Montant apres remise = '.$montantFinal. '
-             Remise = '. $montantRemise ],
+            'resultat' => [
+                'lignes' => [
+                    ['Sous-total des nuitées', $ar($sousTotal)],
+                    ['Remise', $ar($montantRemise)],
+                    ['Net après remise', $ar($net)],
+                    ['Taxe de séjour (à payer sur place)', $ar($taxe)],
+                    ['Total du séjour', $ar($total)],
+                ],
+            ],
         ]);
+        return;
     }
-
     page([
         'saisie' => $d,
         'resultat' => ['erreurs' => array_values($errors)],

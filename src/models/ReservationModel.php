@@ -247,6 +247,16 @@ class ReservationModel
 
     }
 
+    public function appliquerTaxe(string $depart, string $arrivee, int $nombreAdultes): int
+    {
+        if (Dates::lire($arrivee) === null || Dates::lire($depart) === null) {
+            return 0;
+        }
+
+        $nombreNuitsTaxees = min(7, max(0, Dates::ecartJours($arrivee, $depart)));
+        return 2000 * max(0, $nombreAdultes) * $nombreNuitsTaxees;
+    }
+
     public function getMontantRemise (string $dateDepart, string $dateArrivee, $montant) {
         $remise = $this->verifierRemiseLongueDuree ($dateDepart, $dateArrivee);
         if ($remise != null) {
