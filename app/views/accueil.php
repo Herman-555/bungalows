@@ -66,6 +66,11 @@ $s = $saisie;
       <?php foreach ($resultat['erreurs'] as $texte): ?><li><?= $e($texte) ?></li><?php endforeach; ?>
     </ul>
   <?php endif; ?>
+    <?php if (!empty($resultat['ok'])): ?>
+        <ul class="ok">
+            <li><?= $e($resultat['ok']) ?></li>
+        </ul>
+    <?php endif; ?>
   <?php if (!empty($resultat['lignes'])): ?>
     <table>
       <?php foreach ($resultat['lignes'] as [$libelle, $valeur]): ?>

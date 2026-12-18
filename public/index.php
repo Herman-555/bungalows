@@ -71,8 +71,10 @@ Flight::route('POST /devis', function () {
     }
 
     if ($errors === []) {
-        echo 'OK !';
-        return;
+        page([
+            'saisie' => $d,
+            'resultat' => ['ok' => 'Réservation validée!'],
+        ]);
     }
 
     page([
