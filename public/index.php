@@ -122,6 +122,26 @@ Flight::route ('GET /devis/@id', function ($id) {
     Flight::json ([],404);
 });
 
+Flight::route('POST /annuler/@id', function ($id) {
+    $db = Base::ouvrir();
+    $resultat = (new ReservationModel($db))->annuler((int) $id, jourDuFormulaire());
+
+    if (isset($resultat['erreur'])) {
+        page(['message' => ['type' => 'erreur', 'texte' => $resultat['erreur']]]);
+        return;
+    }
+
+    $ar = static fn (int $montant): string => number_format($montant, 0, ',', ' ') . ' Ar';
+    $texte = sprintf(
+        "Annulation enregistrée : pénalité %d %% (%s), remboursement %s, reste dû %s.",
+        $resultat['pourcentage'],
+        $ar($resultat['penalite']),
+        $ar($resultat['remboursement']),
+        $ar($resultat['resteDu'])
+    );
+    page(['message' => ['type' => 'ok', 'texte' => $texte]]);
+});
+
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
 //   POST /reserver       enregistre la réservation
