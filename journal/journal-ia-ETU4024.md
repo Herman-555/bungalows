@@ -1,8 +1,8 @@
 # Journal d'usage de l'IA individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** RAVONISON Mirado Herman Fidèle
+**Numéro étudiant :** ETU4024
+**Binôme avec :** MAMINIAVO Grace Tanteraka (ETU4178)
 
 ## Règle
 
