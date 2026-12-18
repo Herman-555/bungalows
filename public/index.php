@@ -56,7 +56,7 @@ function jourDuFormulaire(): string
 }
 
 Flight::route('GET /', fn () => page());
-Flight::route('POST /devis', function () use ($err) {
+Flight::route('POST /devis', function () {
     $db = Base::ouvrir();
     $model = new ReservationModel($db);
 
@@ -107,6 +107,26 @@ Flight::route ('GET /devis/@id', function ($id) {
     }
 
     Flight::json ([],404);
+});
+
+Flight::route('POST /annuler/@id', function ($id) {
+    $db = Base::ouvrir();
+    $model = new ReservationModel($db);
+    $resultat = $model->annuler((int) $id, jourDuFormulaire());
+
+    if (isset($resultat['erreur'])) {
+        page(['message' => ['type' => 'erreur', 'texte' => $resultat['erreur']]]);
+        return;
+    }
+
+    $texte = sprintf(
+        "Annulation enregistrée : pénalité %d %% (%s Ar), remboursement %s Ar, reste dû %s Ar.",
+        $resultat['pourcentage'],
+        number_format($resultat['penalite'], 0, ',', ' '),
+        number_format($resultat['remboursement'], 0, ',', ' '),
+        number_format($resultat['resteDu'], 0, ',', ' ')
+    );
+    page(['message' => ['type' => 'ok', 'texte' => $texte]]);
 });
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :

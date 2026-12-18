@@ -254,4 +254,60 @@ class ReservationModel
         }
         return 0 ;
     }
+
+    /** Applique R13 et conserve les informations de l'annulation. */
+    public function annuler(int $id, string $dateAnnulation): array
+    {
+        if (Dates::lire($dateAnnulation) === null) {
+            return ['erreur' => "La date d'annulation n'est pas une date valide."];
+        }
+
+        $stmt = $this->db->prepare('SELECT * FROM reservation WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        $reservation = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($reservation === false) {
+            return ['erreur' => 'Réservation inconnue.'];
+        }
+        if ($reservation['statut'] !== 'CONFIRMEE') {
+            return ['erreur' => 'Cette réservation est déjà annulée.'];
+        }
+        if ($dateAnnulation >= $reservation['depart']) {
+            return ['erreur' => "Impossible d'annuler à la date du départ ou après le séjour."];
+        }
+
+        $joursAvant = Dates::ecartJours($dateAnnulation, $reservation['arrivee']);
+        $pourcentage = match (true) {
+            $joursAvant >= 14 => 0,
+            $joursAvant >= 7 => 30,
+            $joursAvant >= 2 => 70,
+            default => 100,
+        };
+        $penalite = intdiv(((int) $reservation['net']) * $pourcentage + 50, 100);
+        $remboursement = max(0, (int) $reservation['verse'] - $penalite);
+        $resteDu = max(0, $penalite - (int) $reservation['verse']);
+
+        $update = $this->db->prepare(
+            "UPDATE reservation
+             SET statut = 'ANNULEE', penalite = :penalite,
+                 remboursement = :remboursement, annulee_le = :annulee_le
+             WHERE id = :id AND statut = 'CONFIRMEE'"
+        );
+        $update->execute([
+            ':penalite' => $penalite,
+            ':remboursement' => $remboursement,
+            ':annulee_le' => $dateAnnulation,
+            ':id' => $id,
+        ]);
+        if ($update->rowCount() !== 1) {
+            return ['erreur' => 'Cette réservation a déjà été annulée.'];
+        }
+
+        return [
+            'joursAvant' => $joursAvant,
+            'pourcentage' => $pourcentage,
+            'penalite' => $penalite,
+            'remboursement' => $remboursement,
+            'resteDu' => $resteDu,
+        ];
+    }
 }
