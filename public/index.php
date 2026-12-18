@@ -62,14 +62,28 @@ Flight::route('GET /', fn () => page());
 
 function devis(): void
 {
-    verifierNuitsChevauchees ();
+    verifierNuitsChevaucheesEtFermeture();
 }
 
 
-function verifierNuitsChevauchees () {
+function verifierNuitsChevaucheesEtFermeture () {
     $dateArrivee = Flight::request()->data->arrivee;
     $dateDepart  = Flight::request()->data->depart;
-    (new Bungalows\models\ReservationModel)->verifierNuitsChevauchees($dateDepart, $dateArrivee);
+    $idBungalow = Flight::request()->data->id_bungalow;
+    $reservationModel = new Bungalows\models\ReservationModel ();
+    $nuitsChevaucheesMsg = $reservationModel->verifierNuitsChevauchees($dateDepart, $dateArrivee);
+    $fermeturesMsg = $reservationModel->verifierFermeture($dateDepart, $dateArrivee, intval($idBungalow));
+    $msg[] = $nuitsChevaucheesMsg;
+    if ($fermeturesMsg != null) {
+        $msg[] = $fermeturesMsg;
+    }
+    Flight::json(["message" => $msg]);
+
+}
+
+function verifierBungalow () {
+
+
 }
 
 Flight::route ('POST /devis', fn () => devis());
