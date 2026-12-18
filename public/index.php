@@ -70,10 +70,12 @@ Flight::route('POST /devis', function () {
         $errors = $model->verifierNuitsChevauchees($d['depart'], $d['arrivee'], $errors);
     }
 
+    $montantTest = 100.0;
+    $montantCalcul= $model->appliquerRemiseLongueDuree($d['depart'],$d['arrivee'], $montantTest);
     if ($errors === []) {
         page([
             'saisie' => $d,
-            'resultat' => ['ok' => 'Réservation validée!'],
+            'resultat' => ['ok' => 'Réservation validée! montant = '.$montantTest. 'Montant apres remise = '.$montantCalcul],
         ]);
     }
 

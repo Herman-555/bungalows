@@ -18,7 +18,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
+| 0 | 13h15 | Assistant Codex, modèle gpt Luna 6 | Fermeture des bungalows. | Gardée|  | Tableau de l'énoncé : 3 cas sur 3 | `cc86ecadfc58761b8224941fd6de97e02f6a812f` |
 | 1 | | | | | | | |
 | 2 | | | | | | | |
 | 3 | | | | | | | |
@@ -32,4 +32,4 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 ## Déclaration
 
 - [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [x] Je peux expliquer l'ensemble du code livré.
