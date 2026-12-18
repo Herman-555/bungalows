@@ -26,7 +26,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 6 | 18/12 15h53| 2 | Tarification selon le week-end (R6) | `fa37276` | | |
 | 7 | 18/12 16h10| 2 | Séjour minimal (R7) | `7db49b2` | | |
 | 8 | 18/12 16h50 | 3 | Calcul de la pénalité et annulation logique (R13) | `b304634` | Rakoto : annulations à 14, 7 et 5 jours ; montants comparés aux résultats attendus du TP | Vérification des trois paliers, du remboursement et du reste dû |
-| 9 | 18/12 17h03 | 3 | Doubler les seuils pour une arrivée en haute saison (R14) | À ajouter après commit | Vanille en août : 28, 13, 4 et 3 jours ; arrivées du 14 et du 15 juillet à 13 jours | Résultats comparés au TP ; syntaxe PHP et `git diff --check` vérifiés |
+| 9 | 18/12 17h03 | 3 | Doubler les seuils pour une arrivée en haute saison (R14) | `43d5396` | Vanille en août : 28, 13, 4 et 3 jours ; arrivées du 14 et du 15 juillet à 13 jours | |
 
 ## Relectures croisées
 
