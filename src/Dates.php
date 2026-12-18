@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Bungalows;
@@ -43,5 +44,35 @@ final class Dates
             $liste[] = $n;
         }
         return $liste;
+    }
+
+    /**
+     * Retourne le jour de la semaine d'une date.
+     * jourSemaine('2027-01-10') donne 'lundi'.
+     */
+    public static function jourSemaine(string $date): ?string
+    {
+        $dt = DateTimeImmutable::createFromFormat('!Y-m-d', $date)
+            ?: DateTimeImmutable::createFromFormat('!d/m/Y', $date);
+
+        $err = DateTimeImmutable::getLastErrors();
+        if (
+            $dt === false
+            || ($err !== false && ($err['warning_count'] > 0 || $err['error_count'] > 0))
+        ) {
+            return null;
+        }
+
+        $jours = [
+            1 => 'lundi',
+            2 => 'mardi',
+            3 => 'mercredi',
+            4 => 'jeudi',
+            5 => 'vendredi',
+            6 => 'samedi',
+            7 => 'dimanche',
+        ];
+
+        return $jours[(int) $dt->format('N')];
     }
 }
