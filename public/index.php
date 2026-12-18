@@ -70,12 +70,12 @@ Flight::route('POST /devis', function () {
         $errors = $model->verifierNuitsChevauchees($d['depart'], $d['arrivee'], $errors);
     }
 
-    $montantTest = 100.0;
-    $montantCalcul= $model->appliquerRemiseLongueDuree($d['depart'],$d['arrivee'], $montantTest);
+    $montantTotal = $model->calculPrixTotal($d['arrivee'], $d['depart'],intval($d['id_bungalow']));
+    $montantFinal = $model->calculPrixFinal($d['arrivee'], $d['depart'],intval($d['id_bungalow']));
     if ($errors === []) {
         page([
             'saisie' => $d,
-            'resultat' => ['ok' => 'Réservation validée! montant = '.$montantTest. 'Montant apres remise = '.$montantCalcul],
+            'resultat' => ['ok' => 'Réservation validée! montant = '.$montantTotal. '. Montant apres remise = '.$montantFinal],
         ]);
     }
 
@@ -85,7 +85,26 @@ Flight::route('POST /devis', function () {
     ]);
 });
 
+Flight::route ('GET /devis/@id', function ($id) {
+    $db = Base::ouvrir();
+    $reservationReq = $db->query('SELECT r.*, b.nom AS bungalow FROM reservation r JOIN bungalow b ON b.id = r.id_bungalow WHERE r.id = :id ORDER BY r.arrivee, r.id');
+    $reservationReq->bindValue(':id', $id, PDO::PARAM_INT);
+    $reservationReq->execute();
 
+    $reservation = $reservationReq->fetch() ?? null;
+
+    if ($reservation != null) {
+        $model = new ReservationModel($db);
+        $dateArrivee = $reservation['arrivee'];
+        $dateDepart = $reservation['depart'];
+        $idBungalow = $reservation['id_bungalow'];
+        $montant = $model->calculPrixTotal($dateArrivee, $dateDepart, $idBungalow);
+        $montant2 = $model->calculPrixFinal($dateArrivee, $dateDepart, $idBungalow);
+        Flight::json (['netCalcul' => $montant, 'remise' => $montant2],200);
+    }
+
+    Flight::json ([],404);
+});
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
@@ -98,6 +117,7 @@ Flight::map('error', function (Throwable $e) {
     header('Content-Type: text/plain; charset=utf-8');
     echo $e->getMessage() . "\n" . $e->getFile() . ':' . $e->getLine() . "\n" . $e->getTraceAsString();
 });
+
 
 
 Flight::start();

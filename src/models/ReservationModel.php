@@ -221,4 +221,13 @@ class ReservationModel
 
         return $remiseApplicable;
     }
+
+
+    public function calculPrixFinal (string $dateArrivee, string $dateDepart, int $idBungalow) {
+        $totalAvecSaisons = $this->calculPrixTotal($dateArrivee, $dateDepart, $idBungalow);
+        $totalAvecRemiseLongueDuree = $this->appliquerRemiseLongueDuree($dateDepart, $dateArrivee, $totalAvecSaisons);
+
+        return $totalAvecRemiseLongueDuree;
+
+    }
 }
