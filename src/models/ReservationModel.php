@@ -13,7 +13,7 @@ class ReservationModel
         $this->db = $db;
     }
 
-    public static function validerDates(string $arrivee, string $depart, array $errors): array
+    public static function validerDates(string $arrivee, string $depart, array $errors, string $dateJour): array
     {
         $regex = '/^\d{4}-\d{2}-\d{2}$/';
 
@@ -26,6 +26,12 @@ class ReservationModel
         $errA = \DateTimeImmutable::getLastErrors();
         if ($dA === false || ($errA !== false && ($errA['warning_count'] > 0 || $errA['error_count'] > 0))) {
             $errors['arrivee'] = "La date d'arrivée n'est pas une date valide.";
+            return $errors;
+        }
+
+        $dJ = \DateTimeImmutable::createFromFormat('!Y-m-d', $dateJour);
+        if ($dA < $dJ) {
+            $errors['arrivee'] = "La date d'arrivée ne peut pas être avant la date du jour (simulation).";
             return $errors;
         }
 

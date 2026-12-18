@@ -60,9 +60,8 @@ Flight::route('POST /devis', function () {
     $db = Base::ouvrir();
     $model = new ReservationModel($db);
 
-
     $d = demande();
-    $errors = $model->validerDates($d['arrivee'], $d['depart'], []);
+    $errors = $model->validerDates($d['arrivee'], $d['depart'], [], jourDuFormulaire());
     $errors = $model->validerCapacite($d['id_bungalow'], $d['adultes'], $d['enfants'], $errors);
     $errors = $model->validerDureeMaximale($d['arrivee'], $d['depart'], $errors);
 
