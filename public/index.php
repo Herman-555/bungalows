@@ -62,51 +62,15 @@ Flight::route('GET /', fn () => page());
 
 function devis(): void
 {
-    $dateArrivee = Flight::request()->data->arrivee;
-    $dateDepart  = Flight::request()->data->depart;
-
-    $nuitsSaisie = Dates::nuits($dateArrivee, $dateDepart);
-
-    if ($nuitsSaisie <= 0) {
-        Flight::json([
-            'valide'  => false,
-            'message' => "La date de départ doit être après la date d'arrivée.",
-        ], 400);
-        return;
-    }
-
-    $db = Base::ouvrir();
-    $stmt = $db->prepare(
-        'SELECT r.*, b.nom AS bungalow
-           FROM reservation r
-           JOIN bungalow b ON b.id = r.id_bungalow
-          WHERE r.arrivee < :depart
-            AND r.depart  > :arrivee
-          ORDER BY r.arrivee, r.id'
-    );
-    $stmt->execute([
-        ':arrivee' => $dateArrivee,
-        ':depart'  => $dateDepart,
-    ]);
-    $conflits = $stmt->fetchAll();
-
-    if (!empty($conflits)) {
-        Flight::json([
-            'valide'    => false,
-            'message'   => 'Ces dates chevauchent une réservation existante.',
-            'nuits'     => $nuitsSaisie,
-            'conflits'  => $conflits,
-        ], 409);
-        return;
-    }
-
-    Flight::json([
-        'valide'  => true,
-        'message' => 'Dates disponibles.',
-        'nuits'   => $nuitsSaisie,
-    ]);
+    verifierNuitsChevauchees ();
 }
 
+
+function verifierNuitsChevauchees () {
+    $dateArrivee = Flight::request()->data->arrivee;
+    $dateDepart  = Flight::request()->data->depart;
+    (new Bungalows\models\ReservationModel)->verifierNuitsChevauchees($dateDepart, $dateArrivee);
+}
 
 Flight::route ('POST /devis', fn () => devis());
 
