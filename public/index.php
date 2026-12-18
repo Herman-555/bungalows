@@ -1,10 +1,15 @@
 <?php
 declare(strict_types=1);
 
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+error_reporting(E_ALL);
+
 // Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\models\ReservationModel;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -51,10 +56,33 @@ function jourDuFormulaire(): string
 }
 
 Flight::route('GET /', fn () => page());
+Flight::route('POST /devis', function () {
+    $d = demande();
+    $errors = ReservationModel::validerDates($d['arrivee'], $d['depart'], []);
+
+    if ($errors === []) {
+        echo 'OK : dates valides';
+        return;
+    }
+
+    foreach ($errors as $champ => $message) {
+        echo htmlspecialchars($champ, ENT_QUOTES, 'UTF-8')
+            . ' : '
+            . htmlspecialchars($message, ENT_QUOTES, 'UTF-8')
+            . "\n";
+    }
+});
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
+
+Flight::set('flight.log_errors', true);
+Flight::map('error', function (Throwable $e) {
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo $e->getMessage() . "\n" . $e->getFile() . ':' . $e->getLine() . "\n" . $e->getTraceAsString();
+});
 
 Flight::start();
