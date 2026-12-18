@@ -255,7 +255,7 @@ class ReservationModel
         return 0 ;
     }
 
-    /** Applique R13 et conserve les informations de l'annulation. */
+    /** Annule logiquement une réservation et calcule la pénalité selon R13 et R14. */
     public function annuler(int $id, string $dateAnnulation): array
     {
         if (Dates::lire($dateAnnulation) === null) {
@@ -276,12 +276,16 @@ class ReservationModel
         }
 
         $joursAvant = Dates::ecartJours($dateAnnulation, $reservation['arrivee']);
+        // R14 dépend uniquement de la nuit d'arrivée.
+        $hauteSaison = (Saisons::getSaison($reservation['arrivee'])['taux'] ?? 0) === 150;
+        $seuils = $hauteSaison ? [28, 14, 4] : [14, 7, 2];
         $pourcentage = match (true) {
-            $joursAvant >= 14 => 0,
-            $joursAvant >= 7 => 30,
-            $joursAvant >= 2 => 70,
+            $joursAvant >= $seuils[0] => 0,
+            $joursAvant >= $seuils[1] => 30,
+            $joursAvant >= $seuils[2] => 70,
             default => 100,
         };
+
         $penalite = intdiv(((int) $reservation['net']) * $pourcentage + 50, 100);
         $remboursement = max(0, (int) $reservation['verse'] - $penalite);
         $resteDu = max(0, $penalite - (int) $reservation['verse']);
@@ -304,10 +308,12 @@ class ReservationModel
 
         return [
             'joursAvant' => $joursAvant,
+            'hauteSaison' => $hauteSaison,
             'pourcentage' => $pourcentage,
             'penalite' => $penalite,
             'remboursement' => $remboursement,
             'resteDu' => $resteDu,
         ];
     }
+
 }

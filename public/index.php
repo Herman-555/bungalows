@@ -111,20 +111,20 @@ Flight::route ('GET /devis/@id', function ($id) {
 
 Flight::route('POST /annuler/@id', function ($id) {
     $db = Base::ouvrir();
-    $model = new ReservationModel($db);
-    $resultat = $model->annuler((int) $id, jourDuFormulaire());
+    $resultat = (new ReservationModel($db))->annuler((int) $id, jourDuFormulaire());
 
     if (isset($resultat['erreur'])) {
         page(['message' => ['type' => 'erreur', 'texte' => $resultat['erreur']]]);
         return;
     }
 
+    $ar = static fn (int $montant): string => number_format($montant, 0, ',', ' ') . ' Ar';
     $texte = sprintf(
-        "Annulation enregistrée : pénalité %d %% (%s Ar), remboursement %s Ar, reste dû %s Ar.",
+        "Annulation enregistrée : pénalité %d %% (%s), remboursement %s, reste dû %s.",
         $resultat['pourcentage'],
-        number_format($resultat['penalite'], 0, ',', ' '),
-        number_format($resultat['remboursement'], 0, ',', ' '),
-        number_format($resultat['resteDu'], 0, ',', ' ')
+        $ar($resultat['penalite']),
+        $ar($resultat['remboursement']),
+        $ar($resultat['resteDu'])
     );
     page(['message' => ['type' => 'ok', 'texte' => $texte]]);
 });
