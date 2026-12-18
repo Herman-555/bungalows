@@ -6,6 +6,7 @@ USE Bungalows\Base;
 USE Bungalows\Dates;
 USE Flight;
 use PDO;
+use Bungalows\Saisons;
 
 class ReservationModel
 {
@@ -163,5 +164,26 @@ class ReservationModel
         $errors['fermeture'] = $message;
         return $errors;
 
+    }
+
+    public function calculPrixTotal(string $dateArrivee, string $dateDepart, int $idBungalow)
+    {
+        $nuits = Dates::nuits($dateArrivee, $dateDepart);
+
+        $prixBase = $this->db->prepare('SELECT prix_base FROM bungalow WHERE id = :id');
+        $prixBase->bindValue(':id', $idBungalow, PDO::PARAM_INT);
+        $prixBase->execute();
+
+        $prix = $prixBase->fetchColumn();
+
+        $prixTotal = 0;
+
+        for ($i = 0; $i < count($nuits); $i++) {
+            $n = $nuits[$i];
+            $saison = Saisons::getSaison($n);
+            $prixTotal += $prix * $saison['taux'] / 100;
+        }
+
+        return $prixTotal;
     }
 }

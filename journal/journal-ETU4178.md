@@ -29,7 +29,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | ac74141 | Suivre le modele de remplissage du tableau d'erreur | |
 | 2 | | | |
 | 3 | | | |
 
