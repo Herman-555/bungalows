@@ -49,4 +49,25 @@ class ReservationModel
 
         return $errors;
     }
+
+    public function validerCapacite(int $id_bungalow, int $adultes, int $enfants, array $errors): array
+    {
+        $stmt = $this->db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+        $stmt->bindValue(':id', $id_bungalow, PDO::PARAM_INT);
+        $stmt->execute();
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($row === false) {
+            $errors['id_bungalow'] = "Le bungalow sélectionné n'existe pas.";
+            return $errors;
+        }
+
+        $capacite = (int) $row['capacite'];
+        if ($adultes + (int) ceil($enfants / 2) > $capacite) {
+            $errors['capacite'] = "Le nombre total de personnes dépasse la capacité du bungalow ({$capacite} places).";
+            return $errors;
+        }
+
+        return $errors;
+    }
 }
