@@ -50,7 +50,7 @@ final class Dates
      * Retourne le jour de la semaine d'une date.
      * jourSemaine('2027-01-10') donne 'lundi'.
      */
-    public static function jourSemaine(string $date): ?string
+    public static function jourSemaine(string $date): ?int
     {
         $dt = DateTimeImmutable::createFromFormat('!Y-m-d', $date)
             ?: DateTimeImmutable::createFromFormat('!d/m/Y', $date);
@@ -63,16 +63,6 @@ final class Dates
             return null;
         }
 
-        $jours = [
-            1 => 'lundi',
-            2 => 'mardi',
-            3 => 'mercredi',
-            4 => 'jeudi',
-            5 => 'vendredi',
-            6 => 'samedi',
-            7 => 'dimanche',
-        ];
-
-        return $jours[(int) $dt->format('N')];
+        return (int) $dt->format('N');
     }
 }

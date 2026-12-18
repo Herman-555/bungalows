@@ -20,7 +20,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 |---|---|---|---|---|---|---|---|
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
 | 1 | 11h45| Gemini, auto | Verifier un string en format AAAA-MM-JJ que c'est une date valide | - | | | `0d1091b` |
-| 2 | 15h43| Gemini, auto | Fonction qui me renvoi la jour de la semainne correspondant à une date | | | | |
+| 2 | 15h43| Gemini, auto | Fonction qui me renvoi la jour de la semainne correspondant à une date | | | | `f46b35a` |
 | 3 | | | | | | | |
 
 ## Bilan personnel (trois à cinq lignes)
