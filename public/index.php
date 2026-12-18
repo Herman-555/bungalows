@@ -72,10 +72,12 @@ Flight::route('POST /devis', function () {
 
     $montantTotal = $model->calculPrixTotal($d['arrivee'], $d['depart'],intval($d['id_bungalow']));
     $montantFinal = $model->calculPrixFinal($d['arrivee'], $d['depart'],intval($d['id_bungalow']));
+    $montantRemise = $model->getMontantRemise($d['depart'],$d['arrivee'],$montantTotal);
     if ($errors === []) {
         page([
             'saisie' => $d,
-            'resultat' => ['ok' => 'Réservation validée! montant = '.$montantTotal. '. Montant apres remise = '.$montantFinal],
+            'resultat' => ['ok' => 'Réservation validée! montant = '.$montantTotal. '. Montant apres remise = '.$montantFinal. '
+             Remise = '. $montantRemise ],
         ]);
     }
 
@@ -100,7 +102,7 @@ Flight::route ('GET /devis/@id', function ($id) {
         $idBungalow = $reservation['id_bungalow'];
         $montant = $model->calculPrixTotal($dateArrivee, $dateDepart, $idBungalow);
         $montant2 = $model->calculPrixFinal($dateArrivee, $dateDepart, $idBungalow);
-        Flight::json (['netCalcul' => $montant, 'remise' => $montant2],200);
+        Flight::json (['netCalcul' => $montant, 'apresRemiseLongueDuree' => $montant2],200);
     }
 
     Flight::json ([],404);

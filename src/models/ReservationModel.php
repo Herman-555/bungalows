@@ -188,11 +188,8 @@ class ReservationModel
     }
 
     public function appliquerRemiseLongueDuree (string $dateDepart, string $dateArrivee, float $montant): float {
-        $remise = $this->verifierRemiseLongueDuree ($dateDepart, $dateArrivee);
-        if ($remise != null) {
-            return $montant * (1 - $remise);
-        }
-        return $montant;
+        $remise = $this->getMontantRemise($dateDepart, $dateArrivee, $montant);
+        return $montant - $remise;
     }
 
     private function getRemisesAvecDurees () {
@@ -229,5 +226,13 @@ class ReservationModel
 
         return $totalAvecRemiseLongueDuree;
 
+    }
+
+    public function getMontantRemise (string $dateDepart, string $dateArrivee, $montant) {
+        $remise = $this->verifierRemiseLongueDuree ($dateDepart, $dateArrivee);
+        if ($remise != null) {
+            return round($montant * $remise);
+        }
+        return 0 ;
     }
 }
