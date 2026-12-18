@@ -77,6 +77,7 @@ Flight::route('POST /devis', function () use ($err) {
         $montantRemise = $model->getMontantRemise($d['depart'], $d['arrivee'], $sousTotal);
         $taxe = $model->appliquerTaxe($d['depart'], $d['arrivee'], $d['adultes']);
         $total = $net + $taxe;
+        $acompte = $model->appliquerAcompte($d['arrivee'], jourDuFormulaire(), (int) round($net));
         $ar = static fn ($montant) => number_format((int) round($montant), 0, ',', ' ') . ' Ar';
 
         page([
@@ -88,6 +89,7 @@ Flight::route('POST /devis', function () use ($err) {
                     ['Net après remise', $ar($net)],
                     ['Taxe de séjour (à payer sur place)', $ar($taxe)],
                     ['Total du séjour', $ar($total)],
+                    ['Acompte à payer en ligne', $ar($acompte)],
                 ],
             ],
         ]);

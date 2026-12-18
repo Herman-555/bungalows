@@ -257,6 +257,22 @@ class ReservationModel
         return 2000 * max(0, $nombreAdultes) * $nombreNuitsTaxees;
     }
 
+    public function appliquerAcompte(string $arrivee, string $dateJour, int $net): int
+    {
+        if (Dates::lire($arrivee) === null || Dates::lire($dateJour) === null) {
+            return 0;
+        }
+
+        $net = max(0, $net);
+        $joursAvantArrivee = Dates::ecartJours($dateJour, $arrivee);
+        if ($joursAvantArrivee < 7) {
+            return $net;
+        }
+
+        $acompteArrondi = ceil($net * 0.3 / 1000) * 1000;
+        return min($net, $acompteArrondi);
+    }
+
     public function getMontantRemise (string $dateDepart, string $dateArrivee, $montant) {
         $remise = $this->verifierRemiseLongueDuree ($dateDepart, $dateArrivee);
         if ($remise != null) {
