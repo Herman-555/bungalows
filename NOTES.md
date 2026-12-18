@@ -16,7 +16,9 @@
 Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 - `src/models/ReservationModel.php` : contient les méthodes de validation des règles R1 à R4.
-- `src/models/Saisons.php` : contient les données des saisons et les méthodes pour déterminer la saison d'une nuit.
+- `src/Saisons.php` : contient les données des saisons et les méthodes pour déterminer la saison d'une nuit.
+- `src/WeekEnds.php` : contient les données des week-ends et les méthodes pour déterminer si une date est un week-end.
+- `src/Exigences.php` : contient les données des exigences et les méthodes pour déterminer les exigences d'une période.
 
 ## Cas limites repérés (au moins 5)
 
