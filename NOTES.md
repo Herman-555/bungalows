@@ -34,8 +34,10 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Réponses aux questions
 
-1. 
-2. 
+1. `WHERE r.arrivee < :depart AND r.depart > :arrivee`
+2. Les séjours sont représentés par des intervalles où la date d’arrivée est incluse et la date de départ exclue
+3. Dans l’exemple C, les remises de fidélité et de durée sont toutes les deux applicables, mais R10 interdit de les cumuler : on retient seulement la plus forte, ici les 10 % de longue durée plutôt que les 8 % de fidélité. Dans l’exemple E, la remise fidélité n’est pas applicable du tout, car R9 l’exclut en haute saison.
+4. La taxe est calculée sur les 7 premières nuits seulement, même si le séjour dure 14 nuits. Avec 2 adultes, cela donne 7 × 2 000 × 2 = 28 000 Ar ; les enfants ne sont pas taxés.
 
 ## Bogue le plus instructif
 
