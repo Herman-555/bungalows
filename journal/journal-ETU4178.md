@@ -22,6 +22,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 12h51| 1 | Validation de la capacite (R3) | `f4eb469` | Ylang 2/1 : refus, Vanille 2/4 : accepté, Vanille 2/5 : refus | |
 | 3 | 18/12 13h32| 1 | Duree max et nombre minimun d'adultes (R4) | `964b4d0` | Vanille 0/1 : refus, Vanille 10/02/2027->13/03/2027 : refus | |
 | 4 | 18/12 13h55| 1 | Validation de la date d'arrivee (pas une date passée) (R1) | `a724fae` | Vanille 10/12/2026->12/12/202- : refus | |
+| 5 | 18/12 15h35| 2 | Tarification selon la saison (R5) | `0233786` | | |
 
 ## Relectures croisées
 
