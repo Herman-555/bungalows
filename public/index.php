@@ -90,4 +90,36 @@ Flight::map('error', function (Throwable $e) {
     echo $e->getMessage() . "\n" . $e->getFile() . ':' . $e->getLine() . "\n" . $e->getTraceAsString();
 });
 
+
+
+function devis(): void
+{
+    verifierNuitsChevaucheesEtFermeture();
+}
+
+
+function verifierNuitsChevaucheesEtFermeture () {
+    $dateArrivee = Flight::request()->data->arrivee;
+    $dateDepart  = Flight::request()->data->depart;
+    $idBungalow = Flight::request()->data->id_bungalow;
+    $reservationModel = new Bungalows\models\ReservationModel ();
+    $nuitsChevaucheesMsg = $reservationModel->verifierNuitsChevauchees($dateDepart, $dateArrivee);
+    $fermeturesMsg = $reservationModel->verifierFermeture($dateDepart, $dateArrivee, intval($idBungalow));
+    $msg[] = $nuitsChevaucheesMsg;
+    if ($fermeturesMsg != null) {
+        $msg[] = $fermeturesMsg;
+    }
+    Flight::json(["message" => $msg]);
+
+}
+
+function verifierBungalow () {
+
+
+}
+
+Flight::route ('POST /devis', fn () => devis());
+
+
+
 Flight::start();

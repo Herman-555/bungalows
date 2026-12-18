@@ -2,6 +2,9 @@
 
 namespace Bungalows\models;
 
+USE Bungalows\Base;
+USE Bungalows\Dates;
+USE Flight;
 use PDO;
 
 class ReservationModel
@@ -22,12 +25,6 @@ class ReservationModel
             return $errors;
         }
 
-        $dA = \DateTimeImmutable::createFromFormat('!Y-m-d', $arrivee);
-        $errA = \DateTimeImmutable::getLastErrors();
-        if ($dA === false || ($errA !== false && ($errA['warning_count'] > 0 || $errA['error_count'] > 0))) {
-            $errors['arrivee'] = "La date d'arrivée n'est pas une date valide.";
-            return $errors;
-        }
 
         $dJ = \DateTimeImmutable::createFromFormat('!Y-m-d', $dateJour);
         if ($dA < $dJ) {
