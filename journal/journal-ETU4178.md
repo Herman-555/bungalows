@@ -18,9 +18,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | 18/12 11h19| 1 | Validation des dates de reservation (R1) | `0d1091b` | curl -i -X POST http://localhost:8000/devis -d "arrivee=2026-02-20" -d "depart=2026-02-30" | Fonctionnement innattendu |
-| 2 | 18/12 12h51| 1 |  | | | |
-| 3 | | | | | | |
+| 1 | 18/12 11h19| 1 | Validation des dates de reservation (R1) | `0d1091b` | Vanille 30/02/2027->04/03/2027: refus , Vanille 2/0 10/02/2027->10/02/2027: refus,  |  |
+| 2 | 18/12 12h51| 1 | Validation de la capacite (R3) | `bf3fbfc` | Ylang 2/1 : refus, Vanille 2/4 : accepté, Vanille 2/5 : refus | |
+| 3 | 18/12 12h58| 1 | | | | |
 
 ## Relectures croisées
 

@@ -41,7 +41,7 @@ class ReservationModel
             return $errors;
         }
 
-        if ($dD < $dA) {
+        if ($dA >= $dD) {
             $errors['depart'] = "La date de départ doit être strictement après la date d'arrivée.";
             return $errors;
         }
@@ -63,8 +63,9 @@ class ReservationModel
         }
 
         $capacite = (int) $row['capacite'];
-        if ($adultes + (int) ceil($enfants / 2) > $capacite) {
-            $errors['capacite'] = "Le nombre total de personnes dépasse la capacité du bungalow ({$capacite} places).";
+        $total = $adultes + (int) ceil($enfants / 2);
+        if ($total > $capacite) {
+            $errors['capacite'] = "Le nombre total de personnes ({$total}) dépasse la capacité du bungalow ({$capacite} places).";
             return $errors;
         }
 

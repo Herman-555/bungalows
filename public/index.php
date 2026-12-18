@@ -57,11 +57,14 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 Flight::route('POST /devis', function () {
+    $db = Base::ouvrir();
+    $model = new ReservationModel($db);
     $d = demande();
-    $errors = ReservationModel::validerDates($d['arrivee'], $d['depart'], []);
+    $errors = $model->validerDates($d['arrivee'], $d['depart'], []);
+    $errors = $model->validerCapacite($d['id_bungalow'], $d['adultes'], $d['enfants'], $errors);
 
     if ($errors === []) {
-        echo 'OK : dates valides';
+        echo 'OK !';
         return;
     }
 
