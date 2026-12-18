@@ -24,7 +24,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 4 | 18/12 13h55| 1 | Validation de la date d'arrivee (pas une date passée) (R1) | `a724fae` | Vanille 10/12/2026->12/12/202- : refus | |
 | 5 | 18/12 15h35| 2 | Tarification selon la saison (R5) | `0233786` | | |
 | 6 | 18/12 15h53| 2 | Tarification selon le week-end (R6) | `fa37276` | | |
-| 7 | 18/12 16h10| 2 | Séjour minimal (R7) | `f8e9c3d` | | |
+| 7 | 18/12 16h10| 2 | Séjour minimal (R7) | `7db49b2` | | |
 
 ## Relectures croisées
 
