@@ -7,13 +7,15 @@
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | R1, R3| R2, R4|
+| 1 | R1 , R3, R4 | R2 |
 | 2 | | |
 | 3 | | |
 
 ## Architecture choisie
 
 Classes créées dans `src/` et rôle de chacune (une ligne par classe).
+
+- `src/ReservationModel.php` : contient les méthodes de validation des règles R1 à R4.
 
 ## Cas limites repérés (au moins 5)
 
