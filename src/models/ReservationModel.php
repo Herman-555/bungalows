@@ -69,6 +69,29 @@ class ReservationModel
             return $errors;
         }
 
+        if ($adultes < 1) {
+            $errors['adultes'] = "Un bungalow doit être réservé par au moins un adulte.";
+            return $errors;
+        }
+
+        return $errors;
+    }
+
+    public function validerDureeMaximale(string $arrivee, string $depart, array $errors, int $dureeMax = 30): array
+    {
+        $dA = \DateTimeImmutable::createFromFormat('!Y-m-d', $arrivee);
+        $dD = \DateTimeImmutable::createFromFormat('!Y-m-d', $depart);
+
+        if ($dA === false || $dD === false) {
+            return $errors; // Dates invalides, on ne peut pas valider la durée
+        }
+
+        $interval = $dA->diff($dD);
+        $errors['duree'] = "La durée du séjour ({$interval->days} jours) dépasse la durée maximale autorisée ({$dureeMax} jours).";
+        if ($interval->days > $dureeMax) {
+            return $errors;
+        }
+
         return $errors;
     }
 }
