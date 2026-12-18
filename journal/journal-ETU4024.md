@@ -24,6 +24,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 4 | 18/12 16h20| 2 | Refactoriser fonction de rajout de montant, arrondi (R10) | `d479fe022b705a5cd95812191a196c36c7ed5040` |  |  |
 | 5 | 18/12 16h32| 2 | Ajout de taxe pour adultes (R11) | `2ee4b785fa2ced669f6fec38c4d31dd37abbd9e6` |  | |
 | 6 | 18/12 16h42| 2 | Ajout d'acompte a payer en ligne (R12) | `3c6878c6a1076170dc7d03e70a2305ad4320c892` |  | |
+| 7 | 18/12 17h19| 3 | Sécuriser les réservations concurrentes (R15) | `1ce9899` | `concurrence.php` : une demande acceptée, une refusée, une réservation enregistrée | Transaction `BEGIN IMMEDIATE` avant vérification et insertion |
 
 
 ## Relectures croisées
