@@ -1,6 +1,6 @@
 <?php
 
-namespace src\models;
+namespace Bungalows\models;
 
 use PDO;
 
@@ -13,7 +13,7 @@ class ReservationModel
         $this->db = $db;
     }
 
-    public function validerDates(string $arrivee, string $depart, array $errors): array
+    public static function validerDates(string $arrivee, string $depart, array $errors): array
     {
         $regex = '/^\d{4}-\d{2}-\d{2}$/';
 
@@ -23,7 +23,8 @@ class ReservationModel
         }
 
         $dA = \DateTimeImmutable::createFromFormat('!Y-m-d', $arrivee);
-        if ($dA === false) {
+        $errA = \DateTimeImmutable::getLastErrors();
+        if ($dA === false || ($errA !== false && ($errA['warning_count'] > 0 || $errA['error_count'] > 0))) {
             $errors['arrivee'] = "La date d'arrivée n'est pas une date valide.";
             return $errors;
         }
@@ -34,7 +35,8 @@ class ReservationModel
         }
 
         $dD = \DateTimeImmutable::createFromFormat('!Y-m-d', $depart);
-        if ($dD === false) {
+        $errD = \DateTimeImmutable::getLastErrors();
+        if ($dD === false || ($errD !== false && ($errD['warning_count'] > 0 || $errD['error_count'] > 0))) {
             $errors['depart'] = "La date de départ n'est pas une date valide.";
             return $errors;
         }
