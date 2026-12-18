@@ -87,32 +87,16 @@ class ReservationModel
 
     public function validerDureeMaximale(string $arrivee, string $depart, array $errors, int $dureeMax = 30): array
     {
-        $dA = \DateTimeImmutable::createFromFormat('!Y-m-d', $arrivee);
-        $dD = \DateTimeImmutable::createFromFormat('!Y-m-d', $depart);
+        $nombreJours = Dates::ecartJours($arrivee,$depart);
 
-        if ($dA === false || $dD === false) {
-            return $errors; // Dates invalides, on ne peut pas valider la durée
-        }
-
-        $interval = $dA->diff($dD);
-        $errors['duree'] = "La durée du séjour ({$interval->days} jours) dépasse la durée maximale autorisée ({$dureeMax} jours).";
-        if ($interval->days > $dureeMax) {
-            return $errors;
+        if ($nombreJours > $dureeMax) {
+            $errors['duree'] = "La durée du séjour ({$nombreJours} jours) dépasse la durée maximale autorisée ({$dureeMax} jours).";
         }
 
         return $errors;
     }
 
-    public function verifierNuitsChevauchees ($dateDepart, $dateArrivee) {
-        $nuitsSaisie = Dates::nuits($dateArrivee, $dateDepart);
-
-        if ($nuitsSaisie <= 0) {
-            return ([
-                'valide'  => false,
-                'message' => "La date de départ doit être après la date d'arrivée.",
-            ]);
-        }
-
+    public function verifierNuitsChevauchees ($dateDepart, $dateArrivee, array $errors = []): array {
 
         $db = Base::ouvrir();
         $stmt = $db->prepare(
@@ -131,24 +115,21 @@ class ReservationModel
 
         $conflits = $stmt->fetchAll();
         if (!empty($conflits)) {
-            return ([
-                'valide' => false,
-                'message' => 'Refus : occupé (séjour de '. $conflits[0]['nom_client'].')',
-            ]);
-
+            $errors['chevauchement'] = 'Refus : occupé (séjour de '. $conflits[0]['nom_client'].')';
         }
 
-        return [
-            'valide'  => true,
-            'message' => 'Dates disponibles.',
-            'nuits'   => $nuitsSaisie,
-        ];
+        return $errors;
     }
 
-    public function verifierFermeture(string $dateDepart, string $dateArrivee, int $idBungalow): ?array
+    public function verifierFermeture(string $dateDepart, string $dateArrivee, int $idBungalow, array $errors = []): array
     {
-        $db = Base::ouvrir();
-        $stmt = $db->prepare(
+        // Une fermeture [debut, fin) bloque les nuits qui chevauchent le séjour [arrivee, depart).
+        // Si les dates ne sont pas valides, la validation des dates fournira le message adapté.
+        if (Dates::lire($dateArrivee) === null || Dates::lire($dateDepart) === null) {
+            return $errors;
+        }
+
+        $stmt = $this->db->prepare(
             'SELECT f.debut, f.fin, f.motif, b.nom AS bungalow
            FROM fermeture f
            JOIN bungalow b ON b.id = f.id_bungalow
@@ -166,7 +147,7 @@ class ReservationModel
         $fermeture = $stmt->fetch();
 
         if (!$fermeture) {
-            return null;
+            return $errors;
         }
 
         $message = sprintf(
@@ -178,8 +159,9 @@ class ReservationModel
         if (!empty($fermeture['motif'])) {
             $message .= ' (motif : ' . $fermeture['motif'] . ')';
         }
-        $message .= '. Veuillez choisir d\'autres dates.';
 
-        return ['refus' => $message];
+        $errors['fermeture'] = $message;
+        return $errors;
+
     }
 }

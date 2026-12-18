@@ -56,29 +56,31 @@ function jourDuFormulaire(): string
 }
 
 Flight::route('GET /', fn () => page());
-//Flight::route('POST /devis', function () {
-//    $db = Base::ouvrir();
-//    $model = new ReservationModel($db);
-//
-//    $d = demande();
-//    $errors = $model->validerDates($d['arrivee'], $d['depart'], [], jourDuFormulaire());
-//    $errors = $model->validerCapacite($d['id_bungalow'], $d['adultes'], $d['enfants'], $errors);
-//    $errors = $model->validerDureeMaximale($d['arrivee'], $d['depart'], $errors);
-//
-//    if ($errors === []) {
-//        echo 'OK !';
-//        return;
-//    }
-//
-//    foreach ($errors as $champ => $message) {
-//        echo htmlspecialchars($champ, ENT_QUOTES, 'UTF-8')
-//            . ' : '
-//            . htmlspecialchars($message, ENT_QUOTES, 'UTF-8')
-//            . "\n";
-//    }
-//});
+Flight::route('POST /devis', function () {
+    $db = Base::ouvrir();
+    $model = new ReservationModel($db);
 
-Flight::route('POST /devis', function () {devis();} );
+    $d = demande();
+    $errors = $model->validerDates($d['arrivee'], $d['depart'], [], jourDuFormulaire());
+    $errors = $model->validerCapacite($d['id_bungalow'], $d['adultes'], $d['enfants'], $errors);
+    $datesValides = !isset($errors['arrivee']) && !isset($errors['depart']);
+    if ($datesValides) {
+        $errors = $model->validerDureeMaximale($d['arrivee'], $d['depart'], $errors);
+        $errors = $model->verifierFermeture($d['depart'], $d['arrivee'], $d['id_bungalow'], $errors);
+        $errors = $model->verifierNuitsChevauchees($d['depart'], $d['arrivee'], $errors);
+    }
+
+    if ($errors === []) {
+        echo 'OK !';
+        return;
+    }
+
+    page([
+        'saisie' => $d,
+        'resultat' => ['erreurs' => array_values($errors)],
+    ]);
+});
+
 
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
@@ -92,26 +94,6 @@ Flight::map('error', function (Throwable $e) {
     header('Content-Type: text/plain; charset=utf-8');
     echo $e->getMessage() . "\n" . $e->getFile() . ':' . $e->getLine() . "\n" . $e->getTraceAsString();
 });
-
-function devis(): void
-{
-    verifierNuitsChevaucheesEtFermeture();
-}
-
-function verifierNuitsChevaucheesEtFermeture () {
-    $dateArrivee = Flight::request()->data->arrivee;
-    $dateDepart  = Flight::request()->data->depart;
-    $idBungalow = Flight::request()->data->id_bungalow;
-    $reservationModel = new ReservationModel(Base::ouvrir());
-    $nuitsChevaucheesMsg = $reservationModel->verifierNuitsChevauchees($dateDepart, $dateArrivee);
-    $fermeturesMsg = $reservationModel->verifierFermeture($dateDepart, $dateArrivee, intval($idBungalow));
-    $msg[] = $nuitsChevaucheesMsg;
-    if ($fermeturesMsg != null) {
-        $msg[] = $fermeturesMsg;
-    }
-    Flight::json(["message" => $msg]);
-
-}
 
 
 Flight::start();
