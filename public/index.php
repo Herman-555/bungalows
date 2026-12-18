@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Dates;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -56,5 +57,59 @@ Flight::route('GET /', fn () => page());
 //   POST /devis          calcule et affiche le devis, ou les refus
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
+
+
+
+function devis(): void
+{
+    $dateArrivee = Flight::request()->data->arrivee;
+    $dateDepart  = Flight::request()->data->depart;
+
+    $nuitsSaisie = Dates::nuits($dateArrivee, $dateDepart);
+
+    if ($nuitsSaisie <= 0) {
+        Flight::json([
+            'valide'  => false,
+            'message' => "La date de départ doit être après la date d'arrivée.",
+        ], 400);
+        return;
+    }
+
+    $db = Base::ouvrir();
+    $stmt = $db->prepare(
+        'SELECT r.*, b.nom AS bungalow
+           FROM reservation r
+           JOIN bungalow b ON b.id = r.id_bungalow
+          WHERE r.arrivee < :depart
+            AND r.depart  > :arrivee
+          ORDER BY r.arrivee, r.id'
+    );
+    $stmt->execute([
+        ':arrivee' => $dateArrivee,
+        ':depart'  => $dateDepart,
+    ]);
+    $conflits = $stmt->fetchAll();
+
+    if (!empty($conflits)) {
+        Flight::json([
+            'valide'    => false,
+            'message'   => 'Ces dates chevauchent une réservation existante.',
+            'nuits'     => $nuitsSaisie,
+            'conflits'  => $conflits,
+        ], 409);
+        return;
+    }
+
+    Flight::json([
+        'valide'  => true,
+        'message' => 'Dates disponibles.',
+        'nuits'   => $nuitsSaisie,
+    ]);
+}
+
+
+Flight::route ('POST /devis', fn () => devis());
+
+
 
 Flight::start();
