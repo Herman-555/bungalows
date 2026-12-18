@@ -56,7 +56,7 @@ function jourDuFormulaire(): string
 }
 
 Flight::route('GET /', fn () => page());
-Flight::route('POST /devis', function () use ($err) {
+Flight::route('POST /devis', function () {
     $db = Base::ouvrir();
     $model = new ReservationModel($db);
 
