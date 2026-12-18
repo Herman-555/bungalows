@@ -22,7 +22,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 14h40| 1| Fixer integration frontend et normalisation des conventions des methodes| `d9caad2f7cc6cbdab43799c1fe50749136c8b4c1`| | |
 | 3 | 18/12 15h20| 2 | Appliquer une remise sur un sejour de longue duree (R8) | `2b392bf630b710554872307c5fa73a1128d715e0` |  | Donnee de test est un montant fictif initialisee. |
 | 4 | 18/12 16h20| 2 | Refactoriser fonction de rajout de montant, arrondi (R10) | `d479fe022b705a5cd95812191a196c36c7ed5040` |  |  |
-| 5 | 18/12 16h32| 2 | Ajout de taxe pour adultes (R11) | `` |  | |
+| 5 | 18/12 16h32| 2 | Ajout de taxe pour adultes (R11) | `2ee4b785fa2ced669f6fec38c4d31dd37abbd9e6` |  | |
 
 
 ## Relectures croisées
