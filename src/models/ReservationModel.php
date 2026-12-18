@@ -8,6 +8,7 @@ USE Flight;
 use PDO;
 use Bungalows\Saisons;
 use Bungalows\WeekEnds;
+use Bungalows\Exigences;
 
 class ReservationModel
 {
@@ -18,7 +19,7 @@ class ReservationModel
         $this->db = $db;
     }
 
-    public static function validerDates(string $arrivee, string $depart, array $errors, string $dateJour): array
+    public function validerDates(string $arrivee, string $depart, array $errors, string $dateJour): array
     {
         $regex = '/^\d{4}-\d{2}-\d{2}$/';
 
@@ -93,6 +94,18 @@ class ReservationModel
 
         if ($nombreJours > $dureeMax) {
             $errors['duree'] = "La durée du séjour ({$nombreJours} jours) dépasse la durée maximale autorisée ({$dureeMax} jours).";
+        }
+
+        return $errors;
+    }
+
+    public function validerDureeMinimale(string $arrivee, string $depart, array $errors): array
+    {
+        $dureeMin = Exigences::getExigencePourIntervalle($arrivee, $depart)['nbnuitmin'] ?? 1;
+        $nombreJours = Dates::ecartJours($arrivee,$depart);
+
+        if ($nombreJours < $dureeMin) {
+            $errors['duree'] = "La durée du séjour ({$nombreJours} jours) est inférieure à la durée minimale autorisée ({$dureeMin} jours).";
         }
 
         return $errors;

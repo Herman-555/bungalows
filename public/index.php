@@ -56,7 +56,7 @@ function jourDuFormulaire(): string
 }
 
 Flight::route('GET /', fn () => page());
-Flight::route('POST /devis', function () {
+Flight::route('POST /devis', function () use ($err) {
     $db = Base::ouvrir();
     $model = new ReservationModel($db);
 
@@ -66,6 +66,7 @@ Flight::route('POST /devis', function () {
     $datesValides = !isset($errors['arrivee']) && !isset($errors['depart']);
     if ($datesValides) {
         $errors = $model->validerDureeMaximale($d['arrivee'], $d['depart'], $errors);
+        $errors = $model->validerDureeMinimale($d['arrivee'], $d['depart'], $errors);
         $errors = $model->verifierFermeture($d['depart'], $d['arrivee'], $d['id_bungalow'], $errors);
         $errors = $model->verifierNuitsChevauchees($d['depart'], $d['arrivee'], $errors);
     }
