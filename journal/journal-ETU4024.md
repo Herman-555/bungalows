@@ -17,7 +17,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 | 18/12 12h30 | 1 | Réservations chevauchées (R2) | `a1b2c3d` | Ylang (16 → 18 janvier 2027) 2/0 : Accepté; Ylang (12 → 16 janvier 2027) 2/0 : Refus (occupé) |  |
+| 0 | 18/12 12h30 | 1 | Réservations chevauchées (R2) | `ac74141` | Ylang (16 → 18 janvier 2027) 2/0 : Accepté; Ylang (12 → 16 janvier 2027) 2/0 : Refus (occupé) |  |
 | 1 | | | | | | |
 | 2 | | | | | | |
 | 3 | | | | | | |
