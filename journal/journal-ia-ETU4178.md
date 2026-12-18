@@ -2,7 +2,7 @@
 
 **Nom et prénom :** Grace Tanteraka MAMINIAVO
 **Numéro étudiant :** ETU4178
-**Binôme avec :** Mirado Herman Fidèle RAVONISON
+**Binôme avec :** Mirado Herman Fidèle RAVONISON (ETU4024)
 
 ## Règle
 

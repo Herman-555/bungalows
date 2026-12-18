@@ -43,6 +43,17 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 4. La taxe est calculée sur les 7 premières nuits seulement, même si le séjour dure 14 nuits. Avec 2 adultes, cela donne 7 × 2 000 × 2 = 28 000 Ar ; les enfants ne sont pas taxés.
 5. R14 double les seuils si la nuit d'arrivée est en haute saison. Treize jours avant une arrivée du 14 juillet, on est dans le palier 7 à 13 jours (30 %). Treize jours avant une arrivée du 15 juillet, on est dans le palier haute saison 4 à 13 jours (70 %). Seule la nuit d'arrivée détermine la saison.
 6. Une suppression définitive ferait perdre l'historique de la réservation : au minimum l'identité et les dates du séjour, ainsi que les montants financiers. La gérante ne pourrait plus justifier la pénalité et le remboursement, ni savoir qu'une réservation a été annulée. Le statut `ANNULEE` conserve ces informations sans bloquer à nouveau le bungalow.
+7. Sans verrou, les deux requêtes de disponibilité peuvent avoir lieu avant la première insertion :
+
+   ```text
+   Client A                  Client B
+   vérifie : libre
+                             vérifie : libre
+   insère sa réservation
+                             insère sa réservation
+   ```
+
+   Les deux clients ont donc vu le bungalow libre et peuvent chacun insérer une réservation qui chevauche l'autre. Avec `BEGIN IMMEDIATE`, A obtient le verrou d'écriture avant sa vérification. B ne peut pas démarrer une autre transaction d'écriture en même temps : il attend (ou reçoit une erreur si le délai expire). A vérifie, insère et valide avec `COMMIT`. Quand B peut reprendre, il refait la vérification dans sa transaction et voit alors la réservation d'A ; sa demande est refusée. Il faut donc démarrer la transaction avant le contrôle de disponibilité et garder le contrôle et l'insertion dans cette même transaction.
 
 ## Bogue le plus instructif
 
