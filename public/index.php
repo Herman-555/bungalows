@@ -78,7 +78,34 @@ Flight::route('GET /', fn () => page());
 //    }
 //});
 
-Flight::route('POST /devis', function () {devis();} );
+//Flight::route('POST /devis', function () {devis();} );
+
+Flight::route('POST /devis', function () {
+    $db = Base::ouvrir();
+    $model = new ReservationModel($db);
+
+    $d = demande();
+    $errors = $model->validerDates($d['arrivee'], $d['depart'], [], jourDuFormulaire());
+    $errors = $model->validerCapacite($d['id_bungalow'], $d['adultes'], $d['enfants'], $errors);
+    $datesValides = !isset($errors['arrivee']) && !isset($errors['depart']);
+    if ($datesValides) {
+        //$errors = $model->validerDureeMaximale($d['arrivee'], $d['depart'], $errors);
+        //$errors = $model->verifierFermeture($d['depart'], $d['arrivee'], $d['id_bungalow'], $errors);
+        //$errors = $model->verifierNuitsChevauchees($d['depart'], $d['arrivee'], $errors);
+    }
+
+    $prixTotal = $model->calculPrixTotal($d['arrivee'], $d['depart'], $d['id_bungalow']);
+
+    echo 'OK ! '. $prixTotal;
+    if ($errors === []) {
+        return;
+    }
+
+    page([
+        'saisie' => $d,
+        'resultat' => ['erreurs' => array_values($errors)],
+    ]);
+});
 
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
