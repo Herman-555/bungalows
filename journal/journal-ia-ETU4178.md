@@ -21,7 +21,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
 | 1 | 11h45| Gemini, auto | Verifier un string en format AAAA-MM-JJ que c'est une date valide | Gardée | | | `0d1091b` |
 | 2 | 15h43| Gemini, auto | Fonction qui me renvoi la jour de la semainne correspondant à une date | Modifiée | Retourne un entier au lieu d'une chaîne de caractères | | `533618d` |
-| 3 | 16h49 | Codex, GPT-6 | M'aider sur R13 : calculer les pénalités d'annulation et compléter les éléments correspondants des notes. | Gardée après avoir précisé de traiter R13 seul. | J'ai gardé le calcul par paliers et les formules de pénalité, remboursement et reste dû ; le doublement des seuils de R14 a été laissé de côté. | Les trois cas d'annulation hors haute saison du TP ont été comparés aux résultats attendus ; vérification de syntaxe PHP. | À renseigner après le commit |
+| 3 | 16h49 | Codex, GPT-6 | M'aider sur R13 : calculer les pénalités d'annulation et compléter les éléments correspondants des notes. | Gardée après avoir précisé de traiter R13 seul. | J'ai gardé le calcul par paliers et les formules de pénalité, remboursement et reste dû ; le doublement des seuils de R14 a été laissé de côté. | Les trois cas d'annulation hors haute saison du TP ont été comparés aux résultats attendus ; vérification de syntaxe PHP. | `b304634`|
 
 ## Bilan personnel (trois à cinq lignes)
 
