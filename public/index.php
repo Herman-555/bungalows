@@ -56,27 +56,30 @@ function jourDuFormulaire(): string
 }
 
 Flight::route('GET /', fn () => page());
-Flight::route('POST /devis', function () {
-    $db = Base::ouvrir();
-    $model = new ReservationModel($db);
+//Flight::route('POST /devis', function () {
+//    $db = Base::ouvrir();
+//    $model = new ReservationModel($db);
+//
+//    $d = demande();
+//    $errors = $model->validerDates($d['arrivee'], $d['depart'], [], jourDuFormulaire());
+//    $errors = $model->validerCapacite($d['id_bungalow'], $d['adultes'], $d['enfants'], $errors);
+//    $errors = $model->validerDureeMaximale($d['arrivee'], $d['depart'], $errors);
+//
+//    if ($errors === []) {
+//        echo 'OK !';
+//        return;
+//    }
+//
+//    foreach ($errors as $champ => $message) {
+//        echo htmlspecialchars($champ, ENT_QUOTES, 'UTF-8')
+//            . ' : '
+//            . htmlspecialchars($message, ENT_QUOTES, 'UTF-8')
+//            . "\n";
+//    }
+//});
 
-    $d = demande();
-    $errors = $model->validerDates($d['arrivee'], $d['depart'], [], jourDuFormulaire());
-    $errors = $model->validerCapacite($d['id_bungalow'], $d['adultes'], $d['enfants'], $errors);
-    $errors = $model->validerDureeMaximale($d['arrivee'], $d['depart'], $errors);
+Flight::route('POST /devis', function () {devis();} );
 
-    if ($errors === []) {
-        echo 'OK !';
-        return;
-    }
-
-    foreach ($errors as $champ => $message) {
-        echo htmlspecialchars($champ, ENT_QUOTES, 'UTF-8')
-            . ' : '
-            . htmlspecialchars($message, ENT_QUOTES, 'UTF-8')
-            . "\n";
-    }
-});
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
@@ -90,19 +93,16 @@ Flight::map('error', function (Throwable $e) {
     echo $e->getMessage() . "\n" . $e->getFile() . ':' . $e->getLine() . "\n" . $e->getTraceAsString();
 });
 
-
-
 function devis(): void
 {
     verifierNuitsChevaucheesEtFermeture();
 }
 
-
 function verifierNuitsChevaucheesEtFermeture () {
     $dateArrivee = Flight::request()->data->arrivee;
     $dateDepart  = Flight::request()->data->depart;
     $idBungalow = Flight::request()->data->id_bungalow;
-    $reservationModel = new Bungalows\models\ReservationModel ();
+    $reservationModel = new ReservationModel(Base::ouvrir());
     $nuitsChevaucheesMsg = $reservationModel->verifierNuitsChevauchees($dateDepart, $dateArrivee);
     $fermeturesMsg = $reservationModel->verifierFermeture($dateDepart, $dateArrivee, intval($idBungalow));
     $msg[] = $nuitsChevaucheesMsg;
@@ -112,14 +112,6 @@ function verifierNuitsChevaucheesEtFermeture () {
     Flight::json(["message" => $msg]);
 
 }
-
-function verifierBungalow () {
-
-
-}
-
-Flight::route ('POST /devis', fn () => devis());
-
 
 
 Flight::start();
