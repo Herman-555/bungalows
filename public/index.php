@@ -83,6 +83,7 @@ Flight::route('POST /devis', function () {
         page([
             'saisie' => $d,
             'resultat' => [
+                'reservable' => true,
                 'lignes' => [
                     ['Sous-total des nuitées', $ar($sousTotal)],
                     ['Remise', $ar($montantRemise)],
