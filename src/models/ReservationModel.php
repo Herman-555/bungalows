@@ -7,6 +7,7 @@ USE Bungalows\Dates;
 USE Flight;
 use PDO;
 use Bungalows\Saisons;
+use Bungalows\WeekEnds;
 
 class ReservationModel
 {
@@ -181,7 +182,12 @@ class ReservationModel
         for ($i = 0; $i < count($nuits); $i++) {
             $n = $nuits[$i];
             $saison = Saisons::getSaison($n);
-            $prixTotal += $prix * $saison['taux'] / 100;
+            if(WeekEnds::isWeekend($n)) {
+                $tauxSemaine = WeekEnds::getTauxWeekEnd();
+                $prixTotal += $prix * $saison['taux'] * $tauxSemaine / 10000;
+            } else {
+                $prixTotal += $prix * $saison['taux'] / 100;
+            }
         }
 
         return $prixTotal;

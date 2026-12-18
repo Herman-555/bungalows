@@ -2,21 +2,21 @@
 
 namespace Bungalows;
 use DateTimeImmutable;
+use Bungalows\Dates;
 
 final class WeekEnds
 {
-    private static function getTauxWeekEnd(): int
+    public static function getTauxWeekEnd(): int
     {
         return 20;
     }
 
     public static function isWeekEnd(string $date): bool
     {
-        $dt = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-        if ($dt === false) {
+        $jour = Dates::jourSemaine($date);
+        if ($jour === null) {
             return false;
         }
-        $jour = (int) $dt->format('N');
-        return $jour === 5 || $jour === 6 || $jour === 7;
+        return $jour === 5 || $jour === 6;
     }
 }
